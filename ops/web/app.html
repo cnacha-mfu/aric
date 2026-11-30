@@ -494,7 +494,7 @@ async function taskDrawer(id){
    <dt>${t('title')}</dt><dd><input data-tf="title" value="${esc(x.title)}" maxlength="300"></dd>
    <dt>${t('status')}</dt><dd>${sel('status', TASK_COLS.map(c => [c.id, L(c)]), x.status)}</dd>
    <dt>${t('board')}</dt><dd>${sel('board_id', (writable.some(b=>b.id===x.board_id)?writable:[boardOf(x.board_id), ...writable].filter(Boolean)).map(b => [b.id, b.name]), x.board_id)}</dd>
-   <dt>${t('assignee')}</dt><dd>${sel('assignee_id', S.people.map(p => [p.id, pname(p)]), x.assignee_id)}</dd>
+   <dt>${t('assignee')}</dt><dd>${sel('assignee_id', [['', '—'], ...S.people.map(p => [p.id, pname(p)])], x.assignee_id)}</dd>
    <dt>${t('due')}</dt><dd><input type="date" data-tf="due" value="${esc(x.due||'')}"></dd>
    <dt>${t('priority')}</dt><dd>${sel('priority', [['h',t('hi')],['m',t('md')],['l',t('lo')]], x.priority)}</dd>
    ${x.pp_id && S.pp.find(p=>p.id===x.pp_id) ? `<dt>${t('linked')}</dt><dd><a href="#" data-openpp="${x.pp_id}">PP-${String(x.pp_id).padStart(4,'0')} · ${esc(S.pp.find(p=>p.id===x.pp_id).title)}</a></dd>` : ''}
@@ -504,7 +504,7 @@ async function taskDrawer(id){
    <textarea id="cmIn" placeholder="${t('addComment')}" style="margin-top:8px;min-height:60px" maxlength="4000"></textarea><div style="margin-top:6px"><button class="btn sm pri" id="cmPost">${t('post')}</button></div></div>
   ${isAdmin()?`<div><button class="btn sm danger" id="delTask">${t('delTask')}</button></div>`:''}`);
   $('#layer').querySelectorAll('[data-tf]').forEach(el => el.onchange = async () => {
-    let v = el.value; if (['board_id','assignee_id'].includes(el.dataset.tf)) v = +v;
+    let v = el.value; if (['board_id','assignee_id'].includes(el.dataset.tf)) v = (el.dataset.tf === 'assignee_id' && v === '') ? null : +v;
     await act(() => api('PATCH', `/os/api/tasks/${id}`, {[el.dataset.tf]: v}), t('saved')).catch(()=>{});
     if (el.dataset.tf === 'title') { const h = $('#layer header h2'); if (h) h.textContent = el.value; }
   });
