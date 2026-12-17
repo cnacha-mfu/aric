@@ -15,7 +15,8 @@ It runs on the ARIC VM behind nginx.
   - The database is `/var/lib/aric-os/aric.db`.
   - A nightly backup goes to `/var/backups/aric-os`, which keeps 14 copies.
 - **Sign-in:** Firebase Authentication (Google provider, project `aric-os`, public config in `firebase_config.json`).
-  - The server re-checks every token with Google and accepts only `@mfu.ac.th` and `@lamduan.mfu.ac.th`.
+  - The server re-checks every token with Google and accepts `@mfu.ac.th` and `@lamduan.mfu.ac.th` (anyone; a first sign-in gets an empty staff record).
+  - `@gmail.com` addresses are invite-only: they can sign in only after the admin has added that exact address under People (`ARIC_INVITE_DOMAINS`, default `gmail.com`).
   - It then sets its own HttpOnly session cookie.
 - **Roles:**
   - **Admins** (`ARIC_ADMIN_EMAILS`) see everything.

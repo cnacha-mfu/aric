@@ -227,7 +227,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--rule);border-rad
     <p data-i="signInNote"></p>
     <button class="gbtn" id="gSignIn" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span data-i="signInBtn"></span></button>
     <form class="devlogin" id="devLogin" hidden><input id="devEmail" type="email" placeholder="dev: name@mfu.ac.th"><button class="btn sm" type="submit">Dev</button></form>
-    <small>@mfu.ac.th · @lamduan.mfu.ac.th</small>
+    <small data-i="signInDomains"></small>
     <p class="err" id="loginErr" hidden></p>
     <p style="font-size:12.5px;border-top:1px solid var(--rule);padding-top:12px" data-i="pendingNote"></p>
     <div class="seg" role="group" aria-label="ภาษา / Language" style="border-color:var(--rule)"><button type="button" data-lang="th">TH</button><button type="button" data-lang="en">EN</button></div>
@@ -244,7 +244,8 @@ const LS = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e
 /* ---------------- i18n (Thai first) ---------------- */
 const T = {
  th:{tag:'ระบบปฏิบัติการศูนย์ ARIC', dash:'ภาพรวม', pp:'โจทย์', tasks:'งาน', people:'บุคลากร', myonb:'ออนบอร์ดของฉัน', form:'แบบฟอร์มบนเว็บไซต์ ↗',
-  signOut:'ออกจากระบบ', signInBtn:'เข้าสู่ระบบด้วยอีเมล MFU', signInNote:'ระบบปฏิบัติการศูนย์ ARIC · สำหรับบุคลากรและนักศึกษา มฟล.',
+  signOut:'ออกจากระบบ', signInBtn:'เข้าสู่ระบบด้วยบัญชี Google', signInNote:'ระบบปฏิบัติการศูนย์ ARIC · สำหรับบุคลากร นักศึกษา มฟล. และผู้ร่วมงานของศูนย์',
+  signInDomains:'@mfu.ac.th · @lamduan.mfu.ac.th · Gmail ที่ผู้ดูแลระบบเพิ่มไว้แล้ว',
   pendingNote:'ผู้ใช้ที่เข้าสู่ระบบครั้งแรกจะได้บทบาท “เจ้าหน้าที่” และยังไม่เห็นข้อมูลใด จนกว่าผู้ดูแลระบบจะเพิ่มเข้าบอร์ดหรือมอบหมายงาน',
   loginFail:'เข้าสู่ระบบไม่สำเร็จ', adminLbl:'ผู้ดูแลระบบ', staffLbl:'เจ้าหน้าที่',
   dashSub:'ภาพรวมของศูนย์วันนี้ — โจทย์ที่เข้ามา งานที่ค้าง และความคืบหน้าการออนบอร์ด', dashStaffSub:'งาน บอร์ด และโจทย์ที่คุณได้รับสิทธิ์',
@@ -260,7 +261,7 @@ const T = {
   owner:'ผู้ดูแล', org:'องค์กร', sector:'ภาคส่วน', type:'ผู้ส่ง', contact:'ติดต่อ', received:'ได้รับเมื่อ', notes:'บันทึกภายใน', save:'บันทึก', cancel:'ยกเลิก',
   createTask:'สร้างงานจากโจทย์นี้', involve:'ยินดีช่วยเพิ่มเติม', publicOk:'เปิดเผยชื่อองค์กรได้', yes:'ได้', no:'ไม่ได้',
   name:'ชื่อ (อังกฤษ)', nameTh:'ชื่อ (ไทย)', role:'บทบาท', kind:'ประเภท', track:'สาย / ฝ่าย', jobTitle:'ตำแหน่ง', start:'เริ่ม', end:'สิ้นสุด', onbCol:'ออนบอร์ด', openTasks:'งานเปิด',
-  supervisor:'พี่เลี้ยง', idNo:'รหัสนักศึกษา', email:'อีเมล MFU', phone:'โทรศัพท์', color:'สี', lastLogin:'เข้าระบบล่าสุด', never:'ยังไม่เคย',
+  supervisor:'พี่เลี้ยง', idNo:'รหัสนักศึกษา', email:'อีเมล', phone:'โทรศัพท์', color:'สี', lastLogin:'เข้าระบบล่าสุด', never:'ยังไม่เคย',
   hi:'สูง', md:'กลาง', lo:'ต่ำ', saved:'บันทึกแล้ว', moved:'ย้ายไป', created:'สร้างแล้ว', deleted:'ลบแล้ว',
   q_problem:'ปัญหาที่เกิดขึ้น', q_affected:'ผู้ได้รับผลกระทบ', q_freq:'ความถี่', q_work:'วิธีแก้ปัจจุบัน', q_impact:'ผลกระทบ', q_success:'ความสำเร็จหน้าตาเป็นอย่างไร',
   q_data:'ข้อมูลที่มี', q_market:'ลูกค้า / ตลาดเป้าหมาย', q_msize:'ขนาดตลาด', q_chan:'ทางสู่ตลาด', q_price:'ราคาที่ลูกค้ายอมจ่าย', q_comp:'ทางเลือก / คู่แข่ง', q_alumni:'ศิษย์เก่า มฟล.',
@@ -268,12 +269,13 @@ const T = {
   boardColor:'สีบอร์ด', boardPos:'ลำดับแท็บ', moveL:'เลื่อนไปซ้าย', moveR:'เลื่อนไปขวา', dragHint:'ลากแท็บเพื่อจัดลำดับ', delBoard:'ลบบอร์ด', delBoardN:'ลบบอร์ดและงาน {n} รายการ', boardDeleted:'ลบบอร์ดแล้ว', delBoardHint:'การลบบอร์ดจะลบงานและความคิดเห็นทั้งหมดในบอร์ดนี้ และกู้คืนไม่ได้',
   boardName:'ชื่อบอร์ด', createBoard:'สร้างบอร์ด', members:'สมาชิกบอร์ด', editBoard:'แก้ไขบอร์ด / สมาชิก',
   membersHint:'สมาชิกเห็นและแก้ไขงานทุกใบในบอร์ดนี้ ผู้ดูแลระบบเห็นทุกบอร์ดเสมอ', boardHint:'บอร์ดใหม่ใช้คอลัมน์ชุดเดียวกัน (รอจัดคิว → เสร็จแล้ว) และปรากฏเป็นแท็บด้านบน',
-  addPerson:'เพิ่มบุคลากร', editPerson:'แก้ไขข้อมูล', emailHint:'ใช้อีเมล @mfu.ac.th หรือ @lamduan.mfu.ac.th เพื่อให้คนนี้เข้าสู่ระบบได้',
+  addPerson:'เพิ่มบุคลากร', editPerson:'แก้ไขข้อมูล', emailHint:'ใช้อีเมล @mfu.ac.th, @lamduan.mfu.ac.th หรือ @gmail.com เพื่อให้คนนี้เข้าสู่ระบบได้',
   emptyPP:'ยังไม่มีโจทย์', emptyPPHint:'ส่งลิงก์แบบฟอร์ม aric.mfu.ac.th/challenge ให้ภาคอุตสาหกรรม เจ้าของกิจการ และศิษย์เก่า โจทย์จะเข้ามาที่คอลัมน์ “ใหม่”',
   noAccess:'ยังไม่มีงานหรือบอร์ดสำหรับคุณ', noAccessHint:'ผู้ดูแลระบบจะเพิ่มคุณเข้าบอร์ดหรือมอบหมายงานให้ แล้วงานจะปรากฏที่นี่',
   noBoards:'ยังไม่มีบอร์ด', loadFail:'โหลดข้อมูลไม่สำเร็จ', retry:'ลองอีกครั้ง', untitled:'งานใหม่', followUp:'ติดตามโจทย์: ', none:'—'},
  en:{tag:'ARIC operating system', dash:'Overview', pp:'Challenges', tasks:'Tasks', people:'People', myonb:'My onboarding', form:'Form on the public site ↗',
-  signOut:'Sign out', signInBtn:'Sign in with MFU email', signInNote:'ARIC operating system · for MFU staff and students',
+  signOut:'Sign out', signInBtn:'Sign in with Google', signInNote:'ARIC operating system · for MFU staff, students and ARIC collaborators',
+  signInDomains:'@mfu.ac.th · @lamduan.mfu.ac.th · Gmail addresses the admin has added',
   pendingNote:'People who sign in for the first time get the Staff role and see nothing until the admin adds them to a board or assigns them work.',
   loginFail:'Sign-in failed', adminLbl:'Admin', staffLbl:'Staff',
   dashSub:'Today at ARIC — incoming pain points, open work and onboarding progress', dashStaffSub:'The tasks, boards and pain points you have access to',
@@ -289,7 +291,7 @@ const T = {
   owner:'Owner', org:'Organisation', sector:'Sector', type:'Submitted by', contact:'Contact', received:'Received', notes:'Internal notes', save:'Save', cancel:'Cancel',
   createTask:'Create task from this', involve:'Extra help offered', publicOk:'May name the organisation', yes:'Yes', no:'No',
   name:'Name (English)', nameTh:'Name (Thai)', role:'Role', kind:'Type', track:'Track / team', jobTitle:'Position', start:'Start', end:'End', onbCol:'Onboarding', openTasks:'Open tasks',
-  supervisor:'Supervisor', idNo:'Student ID', email:'MFU email', phone:'Phone', color:'Colour', lastLogin:'Last sign-in', never:'Never',
+  supervisor:'Supervisor', idNo:'Student ID', email:'Email', phone:'Phone', color:'Colour', lastLogin:'Last sign-in', never:'Never',
   hi:'High', md:'Medium', lo:'Low', saved:'Saved', moved:'Moved to', created:'Created', deleted:'Deleted',
   q_problem:'What happens today', q_affected:'Who is affected', q_freq:'How often', q_work:'Current workaround', q_impact:'Impact', q_success:'What success looks like',
   q_data:'Data available', q_market:'Target customers / market', q_msize:'Market size', q_chan:'Route to market', q_price:'Likely price', q_comp:'Alternatives / competitors', q_alumni:'MFU alumni',
@@ -297,7 +299,7 @@ const T = {
   boardColor:'Board colour', boardPos:'Tab position', moveL:'Move left', moveR:'Move right', dragHint:'Drag tabs to reorder', delBoard:'Delete board', delBoardN:'Delete board and its {n} tasks', boardDeleted:'Board deleted', delBoardHint:'Deleting a board removes all its tasks and their comments. This cannot be undone.',
   boardName:'Board name', createBoard:'Create board', members:'Board members', editBoard:'Edit board / members',
   membersHint:'Members see and edit every task on this board. The admin always sees every board.', boardHint:'A new board uses the same columns (Backlog → Done) and appears as a tab above the board.',
-  addPerson:'Add person', editPerson:'Edit details', emailHint:'Use an @mfu.ac.th or @lamduan.mfu.ac.th address so this person can sign in',
+  addPerson:'Add person', editPerson:'Edit details', emailHint:'Use an @mfu.ac.th, @lamduan.mfu.ac.th or @gmail.com address so this person can sign in',
   emptyPP:'No pain points yet', emptyPPHint:'Share aric.mfu.ac.th/challenge with industry, business owners and alumni. Submissions arrive in the “New” column.',
   noAccess:'Nothing has been shared with you yet', noAccessHint:'The admin will add you to a board or assign you work, and it will appear here.',
   noBoards:'No boards yet', loadFail:'Could not load data', retry:'Try again', untitled:'New task', followUp:'Follow up: ', none:'—'}

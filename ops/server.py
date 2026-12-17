@@ -8,8 +8,10 @@ Python 3 standard library + SQLite only. Runs behind nginx on the ARIC VM:
                                            which posts to /os/api/public/challenge
 
 Sign-in: Firebase Authentication (Google provider) in the browser; the server re-checks every
-ID token with Google (Identity Toolkit accounts:lookup), accepts only the configured MFU email
-domains, then issues its own HttpOnly session cookie. Roles: the addresses in ARIC_ADMIN_EMAILS
+ID token with Google (Identity Toolkit accounts:lookup), accepts the configured MFU email domains
+(anyone there may sign in; a first sign-in creates a staff record that sees nothing) plus the
+invite-only domains (e.g. gmail.com: only addresses the admin has already added under People),
+then issues its own HttpOnly session cookie. Roles: the addresses in ARIC_ADMIN_EMAILS
 are admins and see everything; everyone else is staff and sees only what they were given.
 
 Usage:
@@ -29,6 +31,8 @@ CFG = {
     'port': int(ENV('ARIC_PORT', '8090')),
     'admins': {e.strip().lower() for e in ENV('ARIC_ADMIN_EMAILS', 'nacha.cho@mfu.ac.th').split(',') if e.strip()},
     'domains': tuple(d.strip().lower() for d in ENV('ARIC_EMAIL_DOMAINS', 'mfu.ac.th,lamduan.mfu.ac.th').split(',') if d.strip()),
+    # invite-only: these addresses sign in only when the admin has already added them under People
+    'invite_domains': tuple(d.strip().lower() for d in ENV('ARIC_INVITE_DOMAINS', 'gmail.com').split(',') if d.strip()),
     'dev_login': ENV('ARIC_DEV_LOGIN') == '1',            # local testing only: sign in by typing an email
     'dev_static': ENV('ARIC_DEV_STATIC', ''),             # local testing only: also serve the website from this folder
     'secure_cookie': ENV('ARIC_SECURE_COOKIE', '1') == '1',
@@ -141,6 +145,9 @@ def email_ok(e): return bool(re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', e or ''))
 def mfu_email(e):
     e = (e or '').lower()
     return any(e.endswith('@' + d) for d in CFG['domains'])
+def invite_email(e):
+    e = (e or '').lower()
+    return any(e.endswith('@' + d) for d in CFG['invite_domains'])
 
 # ---------------------------------------------------------------- auth
 def verify_firebase_token(id_token):
@@ -160,8 +167,9 @@ def verify_firebase_token(id_token):
     return u.get('email', '').lower(), u.get('displayName', ''), u.get('photoUrl', '')
 
 def start_session(c, email, name='', photo=''):
-    need(mfu_email(email), 403, 'only MFU email addresses can sign in')
+    need(mfu_email(email) or invite_email(email), 403, 'only MFU email addresses can sign in')
     p = row(c, 'SELECT * FROM people WHERE email=?', (email,))
+    need(p or mfu_email(email), 403, 'this Gmail address has not been added to ARIC OS yet; ask the ARIC admin to add it')
     if not p:   # first sign-in: a staff record that sees nothing until the admin gives access
         n = c.execute('SELECT COUNT(*) FROM people').fetchone()[0]
         c.execute('INSERT INTO people(email,name,kind,status,color,photo,created_at) VALUES(?,?,?,?,?,?,?)',
@@ -248,7 +256,7 @@ def route(method, pattern, auth='user'):
 def h_health(rq, c, me, m): return {'ok': True, 'time': now()}
 
 @route('GET', '/os/api/config', auth=None)
-def h_config(rq, c, me, m): return {'firebase': FIREBASE, 'dev': CFG['dev_login'], 'domains': CFG['domains']}
+def h_config(rq, c, me, m): return {'firebase': FIREBASE, 'dev': CFG['dev_login'], 'domains': CFG['domains'], 'invite_domains': CFG['invite_domains']}
 
 @route('POST', '/os/api/auth/session', auth=None)
 def h_session(rq, c, me, m):
@@ -468,7 +476,7 @@ def person_vals(c, b, partial):
         if not partial or k in b: out[k] = v(b.get(k))
     put('name', lambda v: txt(v, 200, True, 'name'))
     put('name_th', lambda v: txt(v, 200))
-    put('email', lambda v: (lambda e: (need(e == '' or (email_ok(e) and mfu_email(e)), 400, 'email must be an MFU address') or e.lower() or None))(txt(v, 200)))
+    put('email', lambda v: (lambda e: (need(e == '' or (email_ok(e) and (mfu_email(e) or invite_email(e))), 400, 'email must be an MFU or Gmail address') or e.lower() or None))(txt(v, 200)))
     put('kind', lambda v: pick(v or 'staff', KINDS, 'kind'))
     put('title', lambda v: txt(v, 200)); put('track', lambda v: txt(v, 200)); put('sid', lambda v: txt(v, 20)); put('phone', lambda v: txt(v, 50))
     put('status', lambda v: pick(v or 'active', PSTATUS, 'status'))
